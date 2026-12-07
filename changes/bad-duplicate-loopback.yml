@@ -1,0 +1,3 @@
+# Bad change: r3 is given r1's loopback by copy and paste.
+routers:
+  r3: {loopback: 10.255.0.1}

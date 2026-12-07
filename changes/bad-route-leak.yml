@@ -1,0 +1,7 @@
+# Bad change: someone "temporarily" originates a default route on r2 and opens
+# the policy so it passes. Every router would send unknown traffic to r2.
+routers:
+  r2: {advertise: [0.0.0.0/0]}
+policy:
+  allowed_prefixes: 0.0.0.0/0
+  max_prefix_len: 0

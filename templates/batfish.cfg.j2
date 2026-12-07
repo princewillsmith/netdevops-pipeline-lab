@@ -1,0 +1,15 @@
+{{ name }}
+# This file describes the network interfaces
+auto lo
+iface lo inet loopback
+    address {{ r.loopback }}/32
+{% for l in links %}
+
+auto to-{{ l.peer }}
+iface to-{{ l.peer }}
+    address {{ l.ip }}/{{ l.plen }}
+{% endfor %}
+
+# ports.conf --
+frr version 10.1.1
+{{ frr }}

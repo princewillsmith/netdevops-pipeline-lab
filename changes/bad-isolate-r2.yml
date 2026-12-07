@@ -1,0 +1,3 @@
+# Bad change: maintenance on r2 shuts down BOTH of its BGP sessions instead of one.
+routers:
+  r2: {shutdown: [r1, r3]}

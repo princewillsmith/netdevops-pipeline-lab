@@ -1,0 +1,18 @@
+# Source of truth for the whole lab. Every config, the Docker topology and the
+# Batfish snapshot are rendered from this file. Change the network here, never
+# on the routers.
+asn_base: 65000
+loopback_pool: 10.255.0.0/24
+routers:
+  r1: {asn: 65001, loopback: 10.255.0.1}
+  r2: {asn: 65002, loopback: 10.255.0.2}
+  r3: {asn: 65003, loopback: 10.255.0.3}
+links:
+  # point-to-point /29s (Docker needs room for its own gateway at .1)
+  - {a: r1, b: r2, subnet: 10.1.12.0/29}
+  - {a: r2, b: r3, subnet: 10.1.23.0/29}
+  - {a: r1, b: r3, subnet: 10.1.13.0/29}
+policy:
+  # Only router loopbacks may be advertised or accepted over eBGP.
+  allowed_prefixes: 10.255.0.0/24
+  max_prefix_len: 32

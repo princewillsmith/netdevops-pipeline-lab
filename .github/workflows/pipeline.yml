@@ -1,0 +1,60 @@
+name: netdevops-pipeline
+
+# Every push runs the same stages a network change would go through:
+# validate -> render -> Batfish pre-deploy checks -> deploy -> live tests -> drift.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      batfish:
+        image: batfish/batfish:latest
+        ports: ["9996:9996", "9997:9997"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: "Stage 1: source of truth and templates"
+        run: python -m pytest -v tests/test_model.py
+
+      - name: Wait for Batfish
+        run: |
+          for i in $(seq 1 60); do (echo > /dev/tcp/localhost/9996) 2>/dev/null && exit 0; sleep 2; done
+          echo "Batfish did not start"; exit 1
+
+      - name: "Stage 2: Batfish pre-deploy checks (good and bad changes)"
+        run: python -m pytest -v tests/test_batfish.py --junitxml=batfish-results.xml
+
+      - name: "Stage 3: deploy to the routers"
+        run: python -m pipeline deploy
+
+      - name: "Stage 4: live tests"
+        run: python -m pytest -v tests/test_live.py --junitxml=live-results.xml
+
+      - name: "Stage 5: drift check"
+        run: python -m pipeline drift
+
+      - name: Router state on failure
+        if: failure()
+        run: |
+          for r in r1 r2 r3; do
+            echo "===== $r"; docker exec netdevops-$r-1 vtysh -c 'show bgp summary' -c 'show running-config' || true
+          done
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reports
+          path: "*-results.xml"
