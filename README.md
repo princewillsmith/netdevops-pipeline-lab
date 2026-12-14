@@ -37,7 +37,7 @@ make setup                                  # venv + Batfish on localhost:9996
 make plan                                   # validate, render, Batfish checks
 make plan CHANGE=changes/bad-route-leak.yml # try a bad change: it gets blocked
 make deploy                                 # plan, then push only if every check passed
-make test                                   # 25 tests across all stages
+make test                                   # 30 tests across all stages
 make drift                                  # are the routers still what the YAML says?
 make down
 ```
@@ -75,9 +75,25 @@ BLOCKED: change rejected before deploy. Routers were not touched.
 
 The policy edit that was meant to let one default route through (`0.0.0.0/0 ge 0 le 0`) also filters every loopback. Batfish shows both problems, and where the traffic would die, before any router is touched.
 
+## Code review gate
+
+No change reaches `main` without a pull request and a passing review.
+
+| Piece | What it does |
+|---|---|
+| `pipeline/review.py` | Renders the configs for `main` and for the PR, diffs them router by router, validates the source of truth and runs Batfish |
+| `.github/workflows/pr-review.yml` | Runs on every PR and posts the report as one PR comment (updated on each push). A failed check fails the job |
+| Branch protection on `main` | Pull request required, `review` and `pipeline` checks must pass, applies to admins too |
+| `.github/CODEOWNERS` | `network.yml`, the templates and the pipeline need the network owner's review |
+| `.github/pull_request_template.md` | What changes, risk, rollback, and a checklist for the author |
+
+The reviewer reads the rendered config impact, not just the YAML edit. A
+one-line policy change in `network.yml` shows up as three routers opening
+their prefix-lists to `0.0.0.0/0`, and Batfish marks it BLOCKED.
+
 ## Tests
 
-25 tests, all passing on three runs in a row.
+30 tests: the original 25, plus 5 for the pull request review report.
 
 | File | Stage | Tests |
 |---|---|---|

@@ -26,7 +26,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: "Stage 1: source of truth and templates"
-        run: python -m pytest -v tests/test_model.py
+        run: python -m pytest -v tests/test_model.py tests/test_review.py
 
       - name: Wait for Batfish
         run: |

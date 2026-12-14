@@ -1,0 +1,6 @@
+# Every change needs review from the network owner.
+# The source of truth and the templates decide what runs on the routers.
+*                 @princewillsmith
+/network.yml      @princewillsmith
+/templates/       @princewillsmith
+/pipeline/        @princewillsmith
