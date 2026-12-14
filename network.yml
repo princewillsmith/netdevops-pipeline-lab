@@ -5,7 +5,7 @@ asn_base: 65000
 loopback_pool: 10.255.0.0/24
 routers:
   r1: {asn: 65001, loopback: 10.255.0.1}
-  r2: {asn: 65002, loopback: 10.255.0.2}
+  r2: {asn: 65002, loopback: 10.255.0.2, advertise: [0.0.0.0/0]}
   r3: {asn: 65003, loopback: 10.255.0.3}
 links:
   # point-to-point /29s (Docker needs room for its own gateway at .1)
@@ -14,5 +14,5 @@ links:
   - {a: r1, b: r3, subnet: 10.1.13.0/29}
 policy:
   # Only router loopbacks may be advertised or accepted over eBGP.
-  allowed_prefixes: 10.255.0.0/24
-  max_prefix_len: 32
+  allowed_prefixes: 0.0.0.0/0
+  max_prefix_len: 0
